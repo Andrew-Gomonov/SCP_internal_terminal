@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SCP Viewer</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="body-overlay"></div>
+    <div class="scan-overlay"></div>
+    <div class="desktop" id="desktop">
+      <div class="desktop-icon" id="scp-viewer-shortcut" data-icon-id="scp-viewer" tabindex="0" style="left: 24px; top: 24px;">
+        <div class="icon-image" aria-hidden="true"></div>
+        <span class="icon-label">SCP Viewer</span>
+      </div>
+      <div
+        class="desktop-icon"
+        id="explorer-shortcut"
+        data-icon-id="explorer"
+        data-testid="explorer-shortcut"
+        tabindex="0"
+        style="left: 24px; top: 140px;"
+      >
+        <div class="icon-image" aria-hidden="true"></div>
+        <span class="icon-label">Explorer</span>
+      </div>
+    </div>
+
+    <div class="taskbar">
+      <button class="start-button" id="start-button">
+        <span class="start-orb">
+          <span class="orb-inner"></span>
+        </span>
+        Пуск
+      </button>
+      <div class="taskbar-buttons" id="taskbar-buttons"></div>
+      <div class="taskbar-clock" id="taskbar-clock"></div>
+    </div>
+
+    <div class="start-menu hidden" id="start-menu" role="menu">
+      <div class="start-menu-main">
+        <div class="start-menu-header">Программы</div>
+        <button class="start-menu-item" data-app="scp-viewer" data-icon-id="scp-viewer">
+          <span class="menu-icon menu-icon-scp"></span>
+          SCP Viewer
+        </button>
+        <button class="start-menu-item" data-app="explorer" data-icon-id="explorer">
+          <span class="menu-icon menu-icon-explorer"></span>
+          Explorer
+        </button>
+        <button class="start-menu-item" data-app="notepad" data-icon-id="notepad">
+          <span class="menu-icon menu-icon-notepad"></span>
+          Блокнот
+        </button>
+      </div>
+      <div class="start-menu-secondary">
+        <button class="start-menu-item info" id="restart-button">
+          <span class="menu-icon menu-icon-restart"></span>
+          Перезапустить
+        </button>
+        <button class="start-menu-item danger" id="shutdown-button">
+          <span class="menu-icon menu-icon-shutdown"></span>
+          Выключить
+        </button>
+      </div>
+    </div>
+
+    <div class="window hidden" id="scp-window" data-app="scp-viewer">
+      <div class="window-header" id="scp-window-header">
+        <span class="window-title">SCP Viewer</span>
+        <div class="window-controls">
+          <button type="button" data-action="minimize" title="Свернуть" data-symbol="▁"></button>
+          <button type="button" data-action="maximize" title="Развернуть" data-symbol="▢"></button>
+          <button type="button" data-action="close" title="Закрыть" data-symbol="✕"></button>
+        </div>
+      </div>
+      <div class="window-content">
+        <div class="input-bar">
+          <label for="scp-input" class="visually-hidden">Введите SCP ID или URL</label>
+          <button id="scp-back-button" type="button" class="nav-button" title="Назад" aria-label="Назад" disabled>←</button>
+          <button id="scp-forward-button" type="button" class="nav-button" title="Вперёд" aria-label="Вперёд" disabled>→</button>
+          <input
+            id="scp-input"
+            type="text"
+            placeholder="Например: SCP-173 или https://scpfoundation.net/scp-173"
+          />
+          <button id="scp-open-button" type="button">Открыть</button>
+          <button id="scp-download-button" type="button">Скачать .txt</button>
+        </div>
+        <div class="status-panel hidden-section" id="scp-status" role="status" aria-live="polite"></div>
+        <div class="article-container hidden-section" id="scp-article"></div>
+        <div class="license-note hidden-section" id="scp-license">
+          Источник: scpfoundation.net — материалы под лицензией
+          <a
+            href="https://creativecommons.org/licenses/by-sa/3.0/"
+            target="_blank"
+            rel="noopener"
+            >CC BY-SA 3.0</a
+          >
+        </div>
+    </div>
+    <div class="window-resizer" id="scp-window-resizer" aria-hidden="true"></div>
+  </div>
+
+    <div
+      class="window hidden"
+      id="explorer-window"
+      data-app="explorer"
+      data-testid="explorer-window"
+      hidden
+    >
+      <div class="window-header" id="explorer-window-header">
+        <span class="window-title" data-testid="explorer-title"></span>
+        <div class="window-controls">
+          <button type="button" data-action="minimize" title="Свернуть" data-symbol="▁"></button>
+          <button type="button" data-action="maximize" title="Развернуть" data-symbol="▢"></button>
+          <button type="button" data-action="close" title="Закрыть" data-symbol="✕"></button>
+        </div>
+      </div>
+      <div class="explorer-toolbar">
+        <div class="explorer-nav-controls">
+          <button
+            type="button"
+            class="explorer-nav-button"
+            data-testid="explorer-nav-back"
+            title=""
+            disabled
+          >
+            ‹
+          </button>
+          <button
+            type="button"
+            class="explorer-nav-button"
+            data-testid="explorer-nav-forward"
+            title=""
+            disabled
+          >
+            ›
+          </button>
+          <button
+            type="button"
+            class="explorer-nav-button"
+            data-testid="explorer-nav-up"
+            title=""
+            disabled
+          >
+            ↑
+          </button>
+        </div>
+        <div class="explorer-address-bar">
+          <div class="explorer-breadcrumb" data-testid="explorer-breadcrumb" role="navigation"></div>
+          <div class="explorer-path-indicator" data-testid="explorer-path"></div>
+        </div>
+        <div class="explorer-search">
+          <label class="visually-hidden" for="explorer-search-input">Search</label>
+          <input
+            type="search"
+            id="explorer-search-input"
+            data-testid="explorer-search"
+            placeholder=""
+            autocomplete="off"
+          />
+        </div>
+        <div class="explorer-toolbar-controls">
+          <label class="visually-hidden" for="explorer-sort-key">Sort</label>
+          <select id="explorer-sort-key" class="explorer-sort-select" data-testid="explorer-sort-key">
+            <option value="name">Name</option>
+            <option value="type">Type</option>
+            <option value="modified">Modified</option>
+          </select>
+          <button
+            type="button"
+            class="explorer-sort-direction"
+            data-testid="explorer-sort-direction"
+            title=""
+          >
+            ↑
+          </button>
+          <button
+            type="button"
+            class="explorer-view-toggle"
+            data-testid="explorer-view-toggle"
+            title=""
+          >
+            ☐
+          </button>
+        </div>
+      </div>
+      <div class="window-content explorer-content">
+        <div class="explorer-tree" data-testid="explorer-tree" role="tree"></div>
+        <div class="explorer-main">
+          <div class="explorer-list" data-testid="explorer-list" role="list"></div>
+        </div>
+      </div>
+      <div class="explorer-statusbar" data-testid="explorer-statusbar" role="status" aria-live="polite"></div>
+      <div
+        class="explorer-preview-modal hidden"
+        id="explorer-preview-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-hidden="true"
+      >
+        <div class="explorer-preview-content">
+          <header class="explorer-preview-header">
+            <span class="explorer-preview-title" id="explorer-preview-title"></span>
+            <button type="button" class="explorer-preview-close" data-testid="explorer-preview-close">
+              ✕
+            </button>
+          </header>
+          <div class="explorer-preview-body" id="explorer-preview-body"></div>
+        </div>
+      </div>
+      <div
+        class="explorer-dialog hidden"
+        data-testid="explorer-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-hidden="true"
+      >
+        <div class="explorer-dialog-content">
+          <header class="explorer-dialog-header">
+            <span class="explorer-dialog-title" data-testid="explorer-dialog-title"></span>
+            <button
+              type="button"
+              class="explorer-dialog-close"
+              data-testid="explorer-dialog-close"
+              aria-label="Close"
+            >
+              ✕
+            </button>
+          </header>
+          <div class="explorer-dialog-body" data-testid="explorer-dialog-body"></div>
+          <footer class="explorer-dialog-footer">
+            <button
+              type="button"
+              class="explorer-dialog-button secondary"
+              data-testid="explorer-dialog-cancel"
+            ></button>
+            <button
+              type="button"
+              class="explorer-dialog-button primary"
+              data-testid="explorer-dialog-confirm"
+            ></button>
+          </footer>
+        </div>
+      </div>
+      <div class="window-resizer" id="explorer-window-resizer" data-testid="explorer-resizer" aria-hidden="true"></div>
+    </div>
+
+    <div class="window hidden" id="notepad-window" data-app="notepad">
+      <div class="window-header" id="notepad-window-header">
+        <span class="window-title">Блокнот</span>
+        <div class="window-controls">
+          <button type="button" data-action="minimize" title="Свернуть" data-symbol="▁"></button>
+          <button type="button" data-action="maximize" title="Развернуть" data-symbol="▢"></button>
+          <button type="button" data-action="close" title="Закрыть" data-symbol="✕"></button>
+        </div>
+      </div>
+      <div class="notepad-toolbar">
+        <div class="notepad-toolbar-group">
+          <button type="button" id="notepad-new-file">Новый</button>
+          <button type="button" id="notepad-save-file" disabled>Сохранить</button>
+          <button type="button" id="notepad-rename-file" disabled>Переименовать</button>
+          <button type="button" id="notepad-delete-file" class="danger" disabled>Удалить</button>
+        </div>
+        <div
+          class="notepad-toolbar-group notepad-toolbar-status"
+          id="notepad-status"
+          role="status"
+          aria-live="polite"
+        >
+          Все изменения сохранены
+        </div>
+      </div>
+      <div class="window-content notepad-content">
+        <div class="notepad-sidebar">
+          <h3>Файлы</h3>
+          <label class="notepad-search">
+            <span class="visually-hidden">Поиск по файлам</span>
+            <input type="search" id="notepad-search" placeholder="Поиск…" />
+          </label>
+          <ul id="notepad-files"></ul>
+        </div>
+        <div class="notepad-editor-wrapper">
+          <textarea id="notepad-editor" placeholder="Начните вводить текст…"></textarea>
+          <div class="notepad-editor-footer">
+            <span id="notepad-counter"></span>
+          </div>
+        </div>
+      </div>
+      <div class="window-resizer" id="notepad-window-resizer" aria-hidden="true"></div>
+    </div>
+
+    <script type="module" src="/static/app.js"></script>
+  </body>
+</html>
